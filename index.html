@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Elasticshop Gaming Top-Up — an interactive UI prototype for an automated game top-up platform, with home, top-up flow, history, and transaction status screens." />
+  <meta name="author" content="Phakin Chawanpunya" />
+  <title>Elasticshop Gaming Top-Up | UI Prototype | Phakin Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/portfolio-context.css?v=back-button-clean" />
+  <style>
+    :root {
+      --red:        #F0442F;
+      --red-d:      #d8331f;
+      --yellow:     #FFD400;
+      --yellow-d:   #e6be00;
+      --black:      #111111;
+      --green:      #10B981;
+      --green-l:    #d1fae5;
+      --green-t:    #047857;
+      --pending:    #FFD400;
+      --grey:       #94A3B8;
+      --surface:    #F3F3F3;
+      --white:      #FFFFFF;
+      --ink:        #1a1c1c;
+      --ink-2:      #5c5c5c;
+      --muted:      #9aa0a6;
+      --border:     #E5E7EB;
+      --r:          16px;
+      --r-sm:       8px;
+      --r-pill:     999px;
+      --ease:       cubic-bezier(0.16,1,0.3,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Prompt', -apple-system, sans-serif;
+      background: #0b0b0b;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+    .thai { font-family: 'Noto Sans Thai', 'Prompt', sans-serif; }
+
+    /* ============================================================
+       APP SHELL  —  sidebar + viewport
+    ============================================================ */
+    .app-wrap { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── TOP BAR + HAMBURGER MENU ── */
+    .sidebar {
+      width: 100%;
+      background: #141414;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .side-head {
+      display: flex; align-items: center; gap: 0.9rem;
+      padding: 0.8rem 1.5rem;
+    }
+
+    .side-toggle {
+      display: flex; flex-direction: column; justify-content: center; gap: 4px;
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      flex-shrink: 0; transition: background 0.18s;
+    }
+    .side-toggle:hover { background: rgba(255,255,255,0.09); }
+    .side-toggle span {
+      display: block; width: 17px; height: 2px; border-radius: 2px;
+      background: #fff; margin: 0 auto;
+      transition: transform 0.25s var(--ease), opacity 0.2s;
+    }
+    .sidebar.menu-open .side-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .sidebar.menu-open .side-toggle span:nth-child(2) { opacity: 0; }
+    .sidebar.menu-open .side-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .side-brand { display: flex; align-items: center; gap: 0.6rem; }
+    .side-brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--red), #c0321e);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .side-brand-mark svg { width: 17px; height: 17px; fill: #fff; }
+    .side-brand-text b { color: #fff; font-size: 1rem; font-weight: 700; }
+
+    /* dropdown menu */
+    .side-menu {
+      display: none;
+      position: absolute; left: 0; top: 100%;
+      width: 280px; max-width: 92vw;
+      background: #141414;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 0 0 14px 0;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.5);
+      padding: 0.85rem;
+    }
+    .sidebar.menu-open .side-menu { display: block; animation: fade 0.25s var(--ease); }
+
+    .side-label {
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #5e5e5e;
+      padding: 0 0.6rem; margin: 0.25rem 0 0.6rem;
+    }
+
+    .side-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .side-link {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.65rem 0.7rem;
+      border-radius: 10px;
+      color: #b8b8b8;
+      font-size: 0.88rem; font-weight: 500;
+      text-align: left;
+      transition: all 0.18s var(--ease);
+      width: 100%;
+    }
+    .side-link svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+    .side-link:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .side-link.active {
+      background: linear-gradient(135deg, rgba(240,68,47,0.16), rgba(255,212,0,0.08));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,212,0,0.22);
+    }
+    .side-link.active svg { opacity: 1; color: var(--yellow); }
+    .side-link .num {
+      margin-left: auto;
+      font-size: 0.66rem; font-weight: 700;
+      width: 20px; height: 20px; border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+      color: #888;
+    }
+    .side-link.active .num { background: var(--yellow); color: #111; }
+
+    .side-foot { margin-top: 0.75rem; padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.07); }
+    .side-note { font-size: 0.66rem; color: #555; padding: 0 0.6rem; line-height: 1.5; }
+
+    /* ── VIEWPORT ── */
+    .viewport {
+      flex: 1;
+      min-width: 0;
+      background: #1a1a1a;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* device frame that holds each screen */
+    .frame {
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.06);
+      flex: 1;
+    }
+
+    .screen { display: none; animation: fade 0.4s var(--ease); }
+    .screen.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ============================================================
+       SHARED TOP NAV (inside screens)
+    ============================================================ */
+    .topnav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0 2rem; height: 64px;
+    }
+    .topnav-light { background: #dcdcdc; }
+    .topnav-dark  { background: var(--black); }
+
+    .tn-left { display: flex; align-items: center; gap: 2.25rem; }
+    .tn-logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+    .tn-logo.red { color: var(--red); }
+    .tn-logo.yellow { color: var(--yellow); }
+    .tn-links { display: flex; gap: 1.6rem; flex-shrink: 0; }
+    .tn-links a { font-size: 0.92rem; font-weight: 500; position: relative; padding: 0.25rem 0; white-space: nowrap; }
+    .topnav-light .tn-links a { color: #2a2a2a; }
+    .topnav-dark  .tn-links a { color: #d0d0d0; }
+    .tn-links a.active { color: var(--yellow); }
+    .tn-links a.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -3px;
+      height: 2px; background: var(--yellow); border-radius: 2px;
+    }
+    .tn-right { display: flex; align-items: center; gap: 1.1rem; }
+    .tn-search {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: var(--black); border-radius: var(--r-pill);
+      padding: 0.55rem 1.1rem; flex: 0 1 260px; min-width: 0;
+    }
+    .topnav-dark .tn-search { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.08); }
+    .tn-search input {
+      background: none; border: none; outline: none; color: #fff;
+      font-family: inherit; font-size: 0.85rem; width: 100%;
+    }
+    .tn-search input::placeholder { color: #888; }
+    .tn-search svg { width: 16px; height: 16px; color: #fff; flex-shrink: 0; }
+    .tn-history { font-size: 0.9rem; font-weight: 500; }
+    .topnav-light .tn-history { color: #4a4a4a; }
+    .topnav-dark  .tn-history { color: #d0d0d0; }
+    .tn-history.active { color: var(--yellow); position: relative; }
+    .tn-history.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -4px;
+      height: 2px; background: var(--yellow); border-radius: 2px;
+    }
+    .tn-login {
+      background: var(--yellow); color: #111;
+      font-weight: 700; font-size: 0.88rem;
+      padding: 0.55rem 1.4rem; border-radius: var(--r-sm);
+      transition: background 0.18s, transform 0.18s var(--ease);
+    }
+    .tn-login:hover { background: var(--yellow-d); transform: translateY(-1px); }
+
+    /* ============================================================
+       SCREEN 1 — HOME
+    ============================================================ */
+    .home-body { padding: 1.75rem 2rem 0; }
+
+    .hero {
+      border-radius: var(--r);
+      background:
+        radial-gradient(circle at 82% 28%, rgba(240,68,47,0.28), transparent 42%),
+        radial-gradient(circle at 96% 82%, rgba(255,212,0,0.12), transparent 40%),
+        linear-gradient(100deg, #141414 0%, #1f1f1f 55%, #161616 100%);
+      padding: 2.75rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 2.5rem;
+    }
+    .hero-content { flex: 1 1 54%; }
+    .hero-visual { flex: 0 1 350px; display: flex; flex-direction: column; gap: 1rem; }
+    .deal-card {
+      position: relative;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,212,0,0.28);
+      border-radius: var(--r);
+      padding: 1rem;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+    }
+    .deal-off {
+      position: absolute; top: -12px; left: 1rem;
+      background: var(--red); color: #fff;
+      font-weight: 800; font-size: 0.8rem;
+      padding: 0.3rem 0.75rem; border-radius: var(--r-pill);
+      box-shadow: 0 4px 12px rgba(240,68,47,0.4);
+    }
+    .deal-art {
+      aspect-ratio: 16/10; border-radius: 12px;
+      background: radial-gradient(circle at 35% 30%, #4a1410, #0d0d0d 72%);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.85rem;
+    }
+    .deal-mono { font-weight: 800; font-size: 2.1rem; color: var(--yellow); letter-spacing: 0.08em; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+    .deal-info { display: flex; align-items: center; justify-content: space-between; }
+    .deal-name { color: #fff; font-weight: 700; font-size: 0.95rem; }
+    .deal-price s { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-right: 5px; }
+    .deal-price b { color: var(--yellow); font-size: 1.25rem; }
+    .hero-dots { display: flex; gap: 6px; justify-content: center; }
+    .hero-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: all 0.2s; }
+    .hero-dots i.active { background: var(--yellow); width: 18px; border-radius: 4px; }
+    .hero-badge {
+      display: inline-block;
+      background: var(--yellow); color: #111;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em;
+      padding: 0.32rem 0.95rem; border-radius: var(--r-pill);
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 {
+      color: #fff; font-size: 2.9rem; font-weight: 800;
+      line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 1.1rem;
+    }
+    .hero h1 .y { color: var(--yellow); }
+    .hero p {
+      color: rgba(255,255,255,0.88); font-size: 0.98rem;
+      max-width: 34ch; line-height: 1.65; margin-bottom: 1.75rem;
+    }
+    .hero-cta {
+      display: inline-block;
+      background: var(--yellow); color: #111;
+      font-size: 1.02rem; font-weight: 700;
+      padding: 0.9rem 2rem; border-radius: var(--r-sm);
+      transition: background 0.18s, transform 0.18s var(--ease);
+    }
+    .hero-cta:hover { background: var(--yellow-d); transform: translateY(-2px); }
+
+    .skeleton-bar {
+      height: 46px; border-radius: var(--r-pill);
+      background: #e6e6e6; margin: 1.75rem 0;
+    }
+
+    .game-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem;
+    }
+    .game-card {
+      background: #fff; border-radius: var(--r);
+      overflow: hidden; border: 1px solid var(--border);
+      position: relative;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .game-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.12); }
+    .game-thumb { aspect-ratio: 1; background: #e0e0e0; position: relative; }
+    .game-thumb.g1 { background: linear-gradient(150deg, #2b1055, #7597de); }
+    .game-thumb.g2 { background: linear-gradient(150deg, #134e5e, #71b280); }
+    .game-thumb.g3 { background: linear-gradient(150deg, #870000, #190a05); }
+    .game-thumb.g4 { background: linear-gradient(150deg, #1f1c2c, #928dab); }
+    .gc-badge {
+      position: absolute; top: 0.7rem; left: 0.7rem;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem; border-radius: var(--r-sm);
+    }
+    .gc-badge.hot { background: var(--yellow); color: #111; }
+    .gc-badge.bonus { background: var(--green); color: #fff; }
+    .game-foot { padding: 0.85rem 0.9rem 1rem; }
+    .game-foot .gline { height: 9px; border-radius: 4px; background: #ececec; }
+    .game-foot .gline.short { width: 60%; margin-top: 7px; height: 7px; }
+
+    .home-section-title {
+      text-align: center; font-size: 1.7rem; font-weight: 700;
+      color: var(--black); margin: 2.5rem 0 1.5rem;
+    }
+    .promo-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      padding-bottom: 2.5rem;
+    }
+    .promo-card {
+      background: #fff; border-radius: var(--r); overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .promo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.12); }
+    .promo-thumb { aspect-ratio: 16/9; }
+    .promo-thumb.p1 { background: linear-gradient(135deg, #f0442f33, #ffd40033), #e3e3e3; }
+    .promo-thumb.p2 { background: linear-gradient(135deg, #10b98133, #ffd40033), #e3e3e3; }
+    .promo-thumb.p3 { background: linear-gradient(135deg, #6d28d933, #f0442f33), #e3e3e3; }
+    .promo-foot { padding: 1rem; }
+    .promo-foot .pline { height: 10px; border-radius: 4px; background: #ececec; }
+    .promo-foot .pline.short { width: 50%; margin-top: 8px; height: 8px; }
+
+    .home-footer {
+      background: var(--black); color: #fff;
+      padding: 1.75rem 2rem;
+    }
+    .hf-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      padding-bottom: 1rem;
+    }
+    .hf-logo { color: var(--yellow); font-size: 1.25rem; font-weight: 800; }
+    .hf-links { display: flex; gap: 1.5rem; }
+    .hf-links a { color: #cfcfcf; font-size: 0.85rem; }
+    .hf-links a:hover { color: var(--yellow); }
+    .hf-copy {
+      text-align: center; color: #888; font-size: 0.82rem;
+      border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;
+    }
+
+    /* ============================================================
+       SCREEN 3 — HISTORY
+    ============================================================ */
+    .hist-body { padding: 2rem 2.5rem 2.5rem; background: var(--surface); min-height: 600px; }
+    .hist-h1 { font-size: 2rem; font-weight: 800; color: var(--black); margin-bottom: 1.5rem; }
+
+    .profile-card {
+      background: #fff; border-radius: var(--r); border: 1px solid var(--border);
+      padding: 1.5rem 1.75rem; display: flex; align-items: center; gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .pc-avatar {
+      width: 74px; height: 74px; border-radius: 50%;
+      background: #e0e0e0; flex-shrink: 0;
+    }
+    .pc-info { flex: 1; }
+    .pc-name { font-size: 1.3rem; font-weight: 700; color: var(--black); }
+    .pc-uid { display: flex; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.9rem; margin: 0.3rem 0 0.55rem; }
+    .pc-uid svg { width: 14px; height: 14px; }
+    .pc-member {
+      display: inline-block; font-size: 0.78rem; font-weight: 500; color: var(--ink-2);
+      background: #eef0f2; padding: 0.25rem 0.7rem; border-radius: var(--r-sm);
+    }
+    .pc-stats { display: flex; gap: 2.5rem; text-align: right; }
+    .pc-stat-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .pc-stat-val { font-size: 1.5rem; font-weight: 800; color: var(--black); margin-top: 0.2rem; }
+    .pc-stat-val.red { color: var(--red); }
+
+    .filter-row { display: flex; gap: 0.65rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-pill {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.55rem 1.2rem; border-radius: var(--r-pill);
+      background: #fff; border: 1px solid var(--border);
+      font-size: 0.88rem; font-weight: 600; color: var(--ink-2);
+      transition: all 0.18s var(--ease);
+    }
+    .filter-pill:hover { border-color: #c8c8c8; }
+    .filter-pill.active { background: var(--black); color: #fff; border-color: var(--black); }
+    .filter-pill .fdot { width: 8px; height: 8px; border-radius: 50%; }
+    .fdot.s { background: var(--green); }
+    .fdot.p { background: var(--yellow); }
+    .fdot.f { background: var(--red); }
+    .fdot.c { background: var(--grey); }
+
+    .txn-list { display: flex; flex-direction: column; gap: 1rem; }
+    .txn-card {
+      background: #fff; border-radius: var(--r); border: 1px solid var(--border);
+      padding: 1.1rem 1.5rem;
+      display: grid; grid-template-columns: auto 1fr 1fr auto auto;
+      align-items: center; gap: 1.5rem;
+      transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+    }
+    .txn-card:hover { box-shadow: 0 8px 22px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .txn-icon { width: 56px; height: 56px; border-radius: var(--r-sm); flex-shrink: 0; }
+    .txn-icon.genshin { background: linear-gradient(135deg, #4a6fa5, #b8d4f0); }
+    .txn-icon.valorant { background: linear-gradient(135deg, #ff4655, #1f2326); }
+    .txn-game { font-size: 1.05rem; font-weight: 700; color: var(--black); }
+    .txn-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    .txn-pkg { font-size: 0.95rem; font-weight: 500; color: var(--ink); }
+    .txn-date { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+    .txn-date svg { width: 13px; height: 13px; }
+    .txn-amt { font-size: 1.25rem; font-weight: 800; color: var(--red); text-align: right; }
+    .txn-status { margin-top: 0.4rem; display: flex; justify-content: flex-end; }
+    .txn-detail {
+      padding: 0.5rem 1.1rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: #fff;
+      font-size: 0.85rem; font-weight: 600; color: var(--ink);
+      transition: all 0.18s;
+    }
+    .txn-detail:hover { background: var(--surface); border-color: #c8c8c8; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0.3rem 0.8rem; border-radius: var(--r-pill);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .badge svg { width: 12px; height: 12px; }
+    .badge-success { background: var(--green-l); color: var(--green-t); }
+    .badge-pending { background: #fef6cf; color: #92750a; }
+    .badge-error   { background: #fee2e2; color: #b91c1c; }
+    .badge-cancel  { background: #eef0f2; color: #64748b; }
+
+    /* ============================================================
+       SCREEN 4 — TRANSACTION STATUS
+    ============================================================ */
+    .status-body {
+      background: linear-gradient(160deg, #eafaf1 0%, #f3f3f3 55%);
+      padding: 3rem 2.5rem; min-height: 640px;
+      display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.75rem;
+      align-items: start;
+    }
+
+    .status-success {
+      background: #fff; border-radius: 20px;
+      padding: 2.5rem; box-shadow: 0 12px 40px rgba(16,185,129,0.1);
+    }
+    .ss-check {
+      width: 84px; height: 84px; border-radius: 50%;
+      background: var(--green-l);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .ss-check .ring {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--green);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ss-check svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 3; fill: none; }
+    .ss-title { text-align: center; font-size: 2rem; font-weight: 700; color: var(--black); margin-bottom: 0.6rem; }
+    .ss-sub { text-align: center; color: var(--ink-2); font-size: 0.95rem; margin-bottom: 1.75rem; }
+
+    .ss-detail {
+      border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .ssd-left { display: flex; align-items: center; gap: 0.9rem; }
+    .ssd-icon { width: 52px; height: 52px; border-radius: var(--r-sm); background: linear-gradient(135deg, #ff4655, #1f2326); flex-shrink: 0; }
+    .ssd-game { font-size: 1.15rem; font-weight: 700; color: var(--black); }
+    .ssd-pub { font-size: 0.85rem; color: var(--muted); }
+    .ssd-ref-label { font-size: 0.74rem; color: var(--muted); text-align: right; }
+    .ssd-ref { font-weight: 700; color: var(--black); font-size: 0.95rem; }
+
+    .ss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .ss-box { background: var(--surface); border-radius: var(--r); padding: 1.1rem 1.3rem; }
+    .ss-box-label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; }
+    .ss-box-label svg { width: 15px; height: 15px; }
+    .ss-box-val { font-size: 1.2rem; font-weight: 700; color: var(--black); }
+
+    .ss-total {
+      background: var(--surface); border-radius: var(--r); padding: 1.1rem 1.3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+    .ss-total-label { font-size: 0.78rem; color: var(--muted); }
+    .ss-total-date { font-size: 1rem; font-weight: 600; color: var(--ink); }
+    .ss-total-amt { font-size: 1.5rem; font-weight: 800; color: var(--red); }
+
+    .ss-actions { display: flex; gap: 1rem; justify-content: center; }
+    .ss-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.9rem; border-radius: var(--r-pill);
+      font-size: 0.95rem; font-weight: 700;
+      transition: all 0.18s var(--ease);
+    }
+    .ss-btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--yellow); }
+    .ss-btn.ghost:hover { background: #fffbe6; }
+    .ss-btn.solid { background: var(--yellow); color: #111; }
+    .ss-btn.solid:hover { background: var(--yellow-d); transform: translateY(-1px); }
+
+    /* pending card */
+    .status-pending {
+      background: #fff; border-radius: 20px; padding: 2rem;
+      border-top: 4px solid var(--yellow);
+      box-shadow: 0 12px 40px rgba(255,212,0,0.12);
+      text-align: center;
+    }
+    .sp-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #fff7d6; margin: 0 auto 1.25rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+    }
+    .sp-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fef6cf; color: #92750a;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 0.3rem 0.9rem; border-radius: var(--r-pill);
+      margin-bottom: 1rem;
+    }
+    .sp-badge .pdot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+    .sp-title { font-size: 1.35rem; font-weight: 700; color: var(--black); margin-bottom: 0.6rem; }
+    .sp-sub { font-size: 0.88rem; color: var(--ink-2); line-height: 1.6; margin-bottom: 1.5rem; }
+    .sp-meta { background: var(--surface); border-radius: var(--r); padding: 1rem 1.2rem; margin-bottom: 1.25rem; }
+    .sp-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; }
+    .sp-row + .sp-row { margin-top: 0.7rem; }
+    .sp-row .k { color: var(--muted); }
+    .sp-row .v { font-weight: 700; color: var(--black); }
+    .sp-refresh {
+      width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.8rem; border-radius: var(--r-pill);
+      border: 1px solid var(--border); background: #fff;
+      font-size: 0.92rem; font-weight: 600; color: var(--ink);
+      transition: all 0.18s;
+    }
+    .sp-refresh:hover { background: var(--surface); }
+    .sp-refresh svg { width: 16px; height: 16px; }
+
+    /* ============================================================
+       SCREEN 2 — TOP UP FLOW
+    ============================================================ */
+    .topup-body { background: var(--surface); padding: 2rem 2.5rem 2.5rem; min-height: 600px; }
+
+    .steps {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin-bottom: 2rem;
+    }
+    .step { display: flex; align-items: center; gap: 0.6rem; }
+    .step-node {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+      background: #fff; border: 2px solid var(--border); color: var(--muted);
+    }
+    .step.done .step-node { background: var(--red); border-color: var(--red); color: #fff; }
+    .step.active .step-node { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 4px rgba(240,68,47,0.18); }
+    .step-text { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+    .step.done .step-text, .step.active .step-text { color: var(--black); }
+    .step-line { width: 70px; height: 2px; background: var(--border); margin: 0 0.85rem; }
+    .step-line.done { background: var(--red); }
+
+    .topup-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.75rem; align-items: start; }
+
+    .panel { background: #fff; border-radius: var(--r); border: 1px solid var(--border); padding: 1.6rem; margin-bottom: 1.25rem; }
+    .panel-title { font-size: 1.05rem; font-weight: 700; color: var(--black); margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .panel-title .pn { width: 24px; height: 24px; border-radius: 7px; background: var(--red); color: #fff; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .field { margin-bottom: 1.1rem; }
+    .field-label { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; display: block; }
+    .field-input {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 0.85rem 1rem; font-family: inherit; font-size: 0.95rem;
+      color: var(--ink); outline: none; transition: border 0.18s;
+    }
+    .field-input:focus { border-color: var(--red); background: #fff; }
+    .field-help { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+
+    .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+    .pkg {
+      border: 2px solid var(--border); border-radius: var(--r);
+      padding: 1rem; text-align: center; cursor: pointer;
+      position: relative; transition: all 0.18s var(--ease); background: #fff;
+    }
+    .pkg:hover { border-color: #f0a99f; }
+    .pkg.sel { border-color: var(--red); }
+    .pkg.sel::after {
+      content: ''; position: absolute; top: 8px; right: 8px;
+      width: 18px; height: 18px; border-radius: 50%; background: var(--red);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center;
+    }
+    .pkg-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--yellow), #ffaa00); margin: 0 auto 0.6rem; }
+    .pkg-amt { font-size: 1rem; font-weight: 700; color: var(--black); }
+    .pkg-price { font-size: 0.95rem; font-weight: 700; color: var(--red); margin-top: 0.2rem; }
+    .pkg-tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--yellow); color: #111; font-size: 0.66rem; font-weight: 800; padding: 0.12rem 0.55rem; border-radius: var(--r-pill); }
+
+    /* order summary */
+    .summary { background: #fff; border-radius: var(--r); border: 1px solid var(--border); padding: 1.6rem; position: sticky; top: 1rem; }
+    .summary h3 { font-size: 1.05rem; font-weight: 700; color: var(--black); margin-bottom: 1.1rem; }
+    .sum-row { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; font-size: 0.92rem; }
+    .sum-row .k { color: var(--ink-2); }
+    .sum-row .v { font-weight: 600; color: var(--black); }
+    .sum-divider { height: 1px; background: var(--border); margin: 0.6rem 0; }
+    .sum-total { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 0 1.25rem; }
+    .sum-total .k { font-size: 1rem; font-weight: 700; color: var(--black); }
+    .sum-total .v { font-size: 1.6rem; font-weight: 800; color: var(--red); }
+    .sum-btn {
+      width: 100%; background: var(--red); color: #fff;
+      font-size: 1.02rem; font-weight: 700;
+      padding: 0.95rem; border-radius: var(--r); text-align: center;
+      transition: background 0.18s, transform 0.18s var(--ease);
+    }
+    .sum-btn:hover { background: var(--red-d); transform: translateY(-1px); }
+    .sum-secure { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); margin-top: 0.85rem; }
+    .sum-secure svg { width: 13px; height: 13px; }
+
+    /* ============================================================
+       HOME — MARKETPLACE GRID (richmanshop-style, brand colors)
+    ============================================================ */
+    .cat-chips {
+      display: flex; gap: 0.55rem; margin: 1.5rem 0 0.25rem;
+      flex-wrap: wrap;
+    }
+    .cat-chip {
+      padding: 0.5rem 1.1rem; border-radius: var(--r-pill);
+      background: #fff; border: 1px solid var(--border);
+      font-size: 0.85rem; font-weight: 600; color: var(--ink-2);
+      transition: all 0.18s var(--ease);
+    }
+    .cat-chip:hover { border-color: #c8c8c8; }
+    .cat-chip.active { background: var(--black); color: var(--yellow); border-color: var(--black); }
+
+    .cat-section { margin-top: 1.75rem; }
+    .cat-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+    .cat-title {
+      display: flex; align-items: center; gap: 0.55rem;
+      font-size: 1.05rem; font-weight: 700; color: var(--black);
+    }
+    .cat-title .bar { width: 4px; height: 18px; background: var(--red); border-radius: 2px; }
+    .cat-more { font-size: 0.82rem; font-weight: 600; color: var(--muted); transition: color 0.18s; }
+    .cat-more:hover { color: var(--red); }
+
+    .tile-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.9rem; }
+    .tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.12); border-color: var(--yellow); }
+    .tile-art {
+      aspect-ratio: 1; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tile-art::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.45));
+    }
+    .tile-mono {
+      position: relative; z-index: 1;
+      font-weight: 800; font-size: 1.4rem; color: #fff;
+      letter-spacing: 0.04em; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .tile-badge {
+      position: absolute; top: 6px; left: 6px; z-index: 2;
+      background: var(--yellow); color: #111;
+      font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 0.15rem 0.45rem; border-radius: var(--r-sm);
+    }
+    .tile-badge.new { background: var(--red); color: #fff; }
+    .tile-cap { padding: 0.5rem 0.6rem 0.65rem; }
+    .tile-name {
+      font-size: 0.76rem; font-weight: 600; color: var(--black);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tile-price { font-size: 0.78rem; font-weight: 800; color: var(--red); margin-top: 0.1rem; }
+    .tile-price span { font-size: 0.66rem; color: var(--muted); font-weight: 500; margin-right: 2px; }
+
+    /* tile art — dark base + brand-tinted glow (red / yellow only) */
+    .a1 { background: radial-gradient(circle at 30% 25%, #4a1410, #0d0d0d 72%); }
+    .a2 { background: radial-gradient(circle at 30% 25%, #4a3a00, #0d0d0d 72%); }
+    .a3 { background: radial-gradient(circle at 30% 25%, #3a1208, #0d0d0d 72%); }
+    .a4 { background: radial-gradient(circle at 30% 25%, #3d3000, #0d0d0d 72%); }
+    .a5 { background: radial-gradient(circle at 30% 25%, #2a0d0a, #0d0d0d 72%); }
+    .a6 { background: radial-gradient(circle at 30% 25%, #332600, #0d0d0d 72%); }
+
+    /* featured wide card */
+    .feat-card {
+      display: flex; background: #fff;
+      border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; margin-bottom: 1.1rem;
+      transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .feat-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,0.13); transform: translateY(-2px); }
+    .feat-art {
+      flex: 0 0 36%; position: relative; min-height: 190px;
+      background: radial-gradient(circle at 35% 30%, #4a1410, #0d0d0d 72%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feat-badge {
+      position: absolute; top: 12px; left: 12px; z-index: 1;
+      background: var(--yellow); color: #111;
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
+      padding: 0.2rem 0.6rem; border-radius: var(--r-pill);
+    }
+    .feat-mono { font-size: 3rem; color: var(--yellow); text-shadow: 0 2px 16px rgba(0,0,0,0.6); }
+    .feat-body { flex: 1; padding: 1.4rem 1.6rem; display: flex; flex-direction: column; justify-content: center; }
+    .feat-tag { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--red); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .feat-title { font-size: 1.3rem; font-weight: 800; color: var(--black); line-height: 1.2; margin-bottom: 0.5rem; }
+    .feat-desc { font-size: 0.86rem; color: var(--ink-2); line-height: 1.5; margin-bottom: 1rem; max-width: 48ch; }
+    .feat-row { display: flex; align-items: center; gap: 1.25rem; }
+    .feat-price s { color: var(--muted); font-size: 0.95rem; margin-right: 6px; }
+    .feat-price b { color: var(--red); font-size: 1.5rem; font-weight: 800; }
+    .feat-btn {
+      background: var(--red); color: #fff; font-weight: 700; font-size: 0.9rem;
+      padding: 0.6rem 1.6rem; border-radius: var(--r-sm);
+      transition: background 0.18s, transform 0.18s var(--ease);
+    }
+    .feat-btn:hover { background: var(--red-d); transform: translateY(-1px); }
+
+    /* trust bar */
+    .trust-bar {
+      margin: 2.25rem 0 2.5rem;
+      background: var(--black); border-radius: var(--r);
+      padding: 1.4rem 1.6rem;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;
+    }
+    .trust-item { display: flex; align-items: center; gap: 0.8rem; }
+    .trust-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(255,212,0,0.12);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .trust-icon svg { width: 21px; height: 21px; color: var(--yellow); }
+    .trust-item b { display: block; color: #fff; font-size: 0.85rem; font-weight: 700; }
+    .trust-item span { display: block; color: rgba(255,255,255,0.5); font-size: 0.73rem; margin-top: 1px; }
+
+    /* ============================================================
+       RESPONSIVE  —  desktop ▸ laptop ▸ tablet ▸ mobile
+    ============================================================ */
+
+    /* small laptops / large tablets */
+    @media (max-width: 1180px) {
+      .status-body, .topup-grid { grid-template-columns: 1fr; }
+      .summary { position: static; }
+    }
+
+    @media (max-width: 1024px) {
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .tile-grid { grid-template-columns: repeat(4, 1fr); }
+      .hero { padding: 2.25rem 2rem; }
+      .hero h1 { font-size: 2.4rem; }
+      .topnav { padding: 0 1.25rem; gap: 1rem; }
+      .tn-left { gap: 1.25rem; }
+      .tn-links { gap: 1.1rem; }
+      .tn-links a { font-size: 0.85rem; }
+      .tn-search { flex-basis: 180px; }
+    }
+
+    /* tablet — sidebar becomes a top tab bar */
+    @media (max-width: 860px) {
+      .side-head { padding: 0.7rem 1rem; }
+      .viewport { padding: 1rem; }
+      .tn-links { display: none; }
+      .tn-search { flex-basis: 180px; }
+      .promo-grid { grid-template-columns: repeat(2, 1fr); }
+      .pkg-grid { grid-template-columns: repeat(2, 1fr); }
+      .pc-stats { gap: 1.5rem; }
+      .hist-body, .topup-body { padding: 1.5rem; }
+      .status-body { padding: 1.75rem 1.5rem; }
+      .hero { flex-direction: column; align-items: stretch; gap: 1.75rem; }
+      .hero-visual { flex-basis: auto; max-width: 380px; }
+      .trust-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* large phone / small tablet */
+    @media (max-width: 680px) {
+      .viewport { padding: 0.7rem; }
+      .frame { border-radius: 12px; }
+      .topnav { padding: 0 1rem; gap: 0.75rem; height: 58px; }
+      .tn-logo { font-size: 1.15rem; }
+      .tn-search { display: none; }
+      .tn-right { gap: 0.7rem; }
+      .tn-login { padding: 0.45rem 1rem; font-size: 0.82rem; }
+
+      .home-body { padding: 1.25rem 1.1rem 0; }
+      .hero { padding: 1.75rem 1.4rem; }
+      .hero h1 { font-size: 1.8rem; }
+      .hero p { font-size: 0.9rem; }
+      .game-grid { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+      .tile-grid { grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+      .promo-grid { grid-template-columns: 1fr; }
+      .feat-card { flex-direction: column; }
+      .feat-art { flex: none; min-height: 150px; }
+      .feat-body { padding: 1.1rem 1.2rem; }
+      .home-section-title { font-size: 1.35rem; }
+      .hf-top { flex-direction: column; align-items: flex-start; gap: 0.85rem; }
+      .hf-links { flex-wrap: wrap; gap: 1rem; }
+
+      /* history */
+      .hist-body { padding: 1.25rem 1rem; }
+      .hist-h1 { font-size: 1.5rem; }
+      .profile-card { flex-direction: column; text-align: center; padding: 1.25rem; }
+      .pc-uid { justify-content: center; }
+      .pc-stats { width: 100%; justify-content: space-around; text-align: center; }
+      .filter-row { gap: 0.45rem; }
+      .filter-pill { padding: 0.45rem 0.9rem; font-size: 0.8rem; }
+      .txn-card { grid-template-columns: auto 1fr auto; gap: 0.85rem; padding: 1rem; }
+      .txn-card > div:nth-child(3) { display: none; }   /* package + date */
+      .txn-detail { display: none; }
+      .txn-amt { font-size: 1.1rem; }
+
+      /* top-up */
+      .topup-body { padding: 1.25rem 1rem; }
+      .steps { gap: 0; }
+      .step-text { display: none; }
+      .step-line { width: 36px; margin: 0 0.4rem; }
+      .pkg-grid { grid-template-columns: 1fr 1fr; }
+      .panel { padding: 1.25rem; }
+
+      /* status */
+      .status-body { padding: 1.25rem 1rem; gap: 1.25rem; }
+      .status-success { padding: 1.5rem; }
+      .ss-title { font-size: 1.6rem; }
+      .ss-detail { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .ss-detail > div:last-child { text-align: left; }
+      .ssd-ref-label, .ss-detail .ssd-ref { text-align: left; }
+      .ss-grid { grid-template-columns: 1fr; }
+      .ss-total { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .ss-total > div:last-child { text-align: left !important; }
+      .ss-actions { flex-direction: column; }
+      .ss-btn { justify-content: center; width: 100%; }
+    }
+
+    /* small phones */
+    @media (max-width: 420px) {
+      .side-brand-text span { display: none; }
+      .side-link { padding: 0.45rem 0.65rem; }
+      .game-grid { grid-template-columns: 1fr; }
+      .tile-grid { grid-template-columns: repeat(2, 1fr); }
+      .pkg-grid { grid-template-columns: 1fr; }
+      .trust-bar { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.55rem; }
+      .tn-history { display: none; }
+      .pc-stats { flex-direction: column; gap: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrap">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <button class="side-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="side-brand">
+          <div class="side-brand-mark">
+            <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="side-brand-text">
+            <b>Elasticshop</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-menu" id="sideMenu">
+        <div class="side-label">Screens</div>
+        <nav class="side-nav">
+        <button class="side-link active" data-screen="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+          <span class="num">1</span>
+        </button>
+        <button class="side-link" data-screen="topup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>
+          Top Up Flow
+          <span class="num">2</span>
+        </button>
+        <button class="side-link" data-screen="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          History
+          <span class="num">3</span>
+        </button>
+        <button class="side-link" data-screen="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Transaction Status
+          <span class="num">4</span>
+        </button>
+        </nav>
+
+        <div class="side-foot">
+          <div class="side-note">Elasticshop Gaming Top-Up — a dark/yellow design system concept. Use the tabs to browse each screen.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ VIEWPORT ============ -->
+    <main class="viewport">
+      <div class="frame">
+
+        <!-- ===== SCREEN 1 · HOME ===== -->
+        <section class="screen active" id="screen-home">
+          <nav class="topnav topnav-dark">
+            <div class="tn-left">
+              <span class="tn-logo yellow">Elasticshop</span>
+              <div class="tn-links">
+                <a class="active">Home</a>
+                <a>Top Up</a>
+                <a>Promotions</a>
+                <a>How to Buy</a>
+              </div>
+            </div>
+            <div class="tn-right">
+              <div class="tn-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" placeholder="Search games..." />
+              </div>
+              <span class="tn-history">History</span>
+              <button class="tn-login">Login</button>
+            </div>
+          </nav>
+
+          <div class="home-body">
+            <div class="hero">
+              <div class="hero-content">
+                <span class="hero-badge">FLASH SALE</span>
+                <h1>Level Up <span class="y">Faster.</span><br>Top Up Smarter.</h1>
+                <p>Get instant delivery on Free Fire Diamonds and ROV Coupons. Safe, secure, and officially trusted by pro gamers.</p>
+                <a class="hero-cta thai">เติมเลย (Top Up Now)</a>
+              </div>
+              <div class="hero-visual">
+                <div class="deal-card">
+                  <span class="deal-off">-50%</span>
+                  <div class="deal-art"><span class="deal-mono">DEAL</span></div>
+                  <div class="deal-info">
+                    <div class="deal-name thai">ดีลวันนี้</div>
+                    <div class="deal-price"><s>฿199</s><b>฿99</b></div>
+                  </div>
+                </div>
+                <div class="hero-dots"><i class="active"></i><i></i><i></i></div>
+              </div>
+            </div>
+
+            <!-- category chips -->
+            <div class="cat-chips">
+              <button class="cat-chip active">ทั้งหมด</button>
+              <button class="cat-chip">เกมมือถือ</button>
+              <button class="cat-chip">เกม PC</button>
+              <button class="cat-chip">บัตรเงินสด</button>
+              <button class="cat-chip">แอปพลิเคชัน</button>
+            </div>
+
+            <!-- popular games -->
+            <div class="cat-section">
+              <div class="cat-head">
+                <div class="cat-title"><span class="bar"></span>เกมยอดนิยม</div>
+                <a class="cat-more">ดูทั้งหมด ›</a>
+              </div>
+
+              <!-- featured deal -->
+              <div class="feat-card">
+                <div class="feat-art">
+                  <span class="feat-badge">FEATURED</span>
+                  <span class="feat-mono">★</span>
+                </div>
+                <div class="feat-body">
+                  <div class="feat-tag thai">ดีลประจำสัปดาห์</div>
+                  <div class="feat-title thai">เติม 2 เท่า รับโบนัสทันที</div>
+                  <div class="feat-desc thai">เติมแพ็กเกจที่ร่วมรายการ รับไอเทมโบนัสฟรีทุกออเดอร์ เฉพาะสัปดาห์นี้เท่านั้น</div>
+                  <div class="feat-row">
+                    <div class="feat-price"><s>฿299</s><b>฿149</b></div>
+                    <a class="feat-btn thai">เติมเลย</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tile-grid">
+                <div class="tile"><div class="tile-art a1"><span class="tile-badge">HOT</span><span class="tile-mono">G1</span></div><div class="tile-cap"><div class="tile-name">Battle Royale</div><div class="tile-price"><span>เริ่ม</span>฿35</div></div></div>
+                <div class="tile"><div class="tile-art a2"><span class="tile-badge">HOT</span><span class="tile-mono">G2</span></div><div class="tile-cap"><div class="tile-name">Arena Legends</div><div class="tile-price"><span>เริ่ม</span>฿6</div></div></div>
+                <div class="tile"><div class="tile-art a3"><span class="tile-mono">G3</span></div><div class="tile-cap"><div class="tile-name">Open World RPG</div><div class="tile-price"><span>เริ่ม</span>฿120</div></div></div>
+                <div class="tile"><div class="tile-art a4"><span class="tile-badge new">NEW</span><span class="tile-mono">G4</span></div><div class="tile-cap"><div class="tile-name">Tactical FPS</div><div class="tile-price"><span>เริ่ม</span>฿25</div></div></div>
+                <div class="tile"><div class="tile-art a5"><span class="tile-mono">G5</span></div><div class="tile-cap"><div class="tile-name">Auto Chess</div><div class="tile-price"><span>เริ่ม</span>฿15</div></div></div>
+                <div class="tile"><div class="tile-art a6"><span class="tile-mono">G6</span></div><div class="tile-cap"><div class="tile-name">Racing Rivals</div><div class="tile-price"><span>เริ่ม</span>฿49</div></div></div>
+              </div>
+            </div>
+
+            <!-- mobile games -->
+            <div class="cat-section">
+              <div class="cat-head">
+                <div class="cat-title"><span class="bar"></span>เกมมือถือ</div>
+                <a class="cat-more">ดูทั้งหมด ›</a>
+              </div>
+              <div class="tile-grid">
+                <div class="tile"><div class="tile-art a3"><span class="tile-mono">M1</span></div><div class="tile-cap"><div class="tile-name">Puzzle Quest</div><div class="tile-price"><span>เริ่ม</span>฿9</div></div></div>
+                <div class="tile"><div class="tile-art a4"><span class="tile-badge">HOT</span><span class="tile-mono">M2</span></div><div class="tile-cap"><div class="tile-name">Idle Heroes</div><div class="tile-price"><span>เริ่ม</span>฿19</div></div></div>
+                <div class="tile"><div class="tile-art a1"><span class="tile-mono">M3</span></div><div class="tile-cap"><div class="tile-name">Card Masters</div><div class="tile-price"><span>เริ่ม</span>฿29</div></div></div>
+                <div class="tile"><div class="tile-art a6"><span class="tile-mono">M4</span></div><div class="tile-cap"><div class="tile-name">Farm Story</div><div class="tile-price"><span>เริ่ม</span>฿12</div></div></div>
+                <div class="tile"><div class="tile-art a2"><span class="tile-badge new">NEW</span><span class="tile-mono">M5</span></div><div class="tile-cap"><div class="tile-name">Sky Shooter</div><div class="tile-price"><span>เริ่ม</span>฿39</div></div></div>
+                <div class="tile"><div class="tile-art a5"><span class="tile-mono">M6</span></div><div class="tile-cap"><div class="tile-name">Dungeon Run</div><div class="tile-price"><span>เริ่ม</span>฿22</div></div></div>
+              </div>
+            </div>
+
+            <!-- gift cards -->
+            <div class="cat-section">
+              <div class="cat-head">
+                <div class="cat-title"><span class="bar"></span>บัตรเงินสด</div>
+                <a class="cat-more">ดูทั้งหมด ›</a>
+              </div>
+              <div class="tile-grid">
+                <div class="tile"><div class="tile-art a4"><span class="tile-mono">C1</span></div><div class="tile-cap"><div class="tile-name">Cash Card 100</div><div class="tile-price">฿100</div></div></div>
+                <div class="tile"><div class="tile-art a2"><span class="tile-mono">C2</span></div><div class="tile-cap"><div class="tile-name">Cash Card 300</div><div class="tile-price">฿300</div></div></div>
+                <div class="tile"><div class="tile-art a6"><span class="tile-badge">-5%</span><span class="tile-mono">C3</span></div><div class="tile-cap"><div class="tile-name">Cash Card 500</div><div class="tile-price">฿475</div></div></div>
+                <div class="tile"><div class="tile-art a1"><span class="tile-mono">C4</span></div><div class="tile-cap"><div class="tile-name">Store Wallet</div><div class="tile-price"><span>เริ่ม</span>฿50</div></div></div>
+                <div class="tile"><div class="tile-art a3"><span class="tile-mono">C5</span></div><div class="tile-cap"><div class="tile-name">Game Pass</div><div class="tile-price"><span>เริ่ม</span>฿199</div></div></div>
+                <div class="tile"><div class="tile-art a5"><span class="tile-badge new">NEW</span><span class="tile-mono">C6</span></div><div class="tile-cap"><div class="tile-name">Premium Coin</div><div class="tile-price"><span>เริ่ม</span>฿89</div></div></div>
+              </div>
+            </div>
+
+            <!-- trust bar -->
+            <div class="trust-bar">
+              <div class="trust-item">
+                <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div>
+                <div><b class="thai">เติมอัตโนมัติ</b><span class="thai">เข้าทันที 1–3 นาที</span></div>
+              </div>
+              <div class="trust-item">
+                <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+                <div><b class="thai">ตัวแทนอย่างเป็นทางการ</b><span class="thai">ปลอดภัย 100%</span></div>
+              </div>
+              <div class="trust-item">
+                <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+                <div><b class="thai">ช่องทางจ่ายหลากหลาย</b><span>TrueMoney · PromptPay</span></div>
+              </div>
+              <div class="trust-item">
+                <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <div><b class="thai">ซัพพอร์ต 24 ชม.</b><span class="thai">แชทได้ตลอดเวลา</span></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="home-footer">
+            <div class="hf-top">
+              <span class="hf-logo">Elasticshop</span>
+              <div class="hf-links">
+                <a>Terms of Service</a>
+                <a>Privacy Policy</a>
+                <a>Contact Us</a>
+                <a>FAQ</a>
+              </div>
+            </div>
+            <div class="hf-copy">© 2024 Elasticshop - The Reliable Pro-Gamer. All Rights Reserved.</div>
+          </footer>
+        </section>
+
+        <!-- ===== SCREEN 2 · TOP UP FLOW ===== -->
+        <section class="screen" id="screen-topup">
+          <nav class="topnav topnav-dark">
+            <div class="tn-left">
+              <span class="tn-logo yellow">Elasticshop</span>
+              <div class="tn-links">
+                <a>Home</a>
+                <a class="active">Top Up</a>
+                <a>Promotions</a>
+                <a>How to Buy</a>
+              </div>
+            </div>
+            <div class="tn-right">
+              <span class="tn-history">History</span>
+              <button class="tn-login">Login</button>
+            </div>
+          </nav>
+
+          <div class="topup-body">
+            <div class="steps">
+              <div class="step done"><div class="step-node">✓</div><span class="step-text">Player Info</span></div>
+              <div class="step-line done"></div>
+              <div class="step active"><div class="step-node">2</div><span class="step-text">Package</span></div>
+              <div class="step-line"></div>
+              <div class="step"><div class="step-node">3</div><span class="step-text">Payment</span></div>
+            </div>
+
+            <div class="topup-grid">
+              <div>
+                <div class="panel">
+                  <div class="panel-title"><span class="pn">1</span> Player Information</div>
+                  <div class="field">
+                    <label class="field-label">Player UID</label>
+                    <input class="field-input" type="text" value="1234567890" />
+                    <div class="field-help thai">หา UID ได้ที่มุมขวาบนของหน้าโปรไฟล์ในเกม</div>
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label class="field-label">Server</label>
+                    <input class="field-input" type="text" value="Thailand (TH)" />
+                  </div>
+                </div>
+
+                <div class="panel" style="margin-bottom:0;">
+                  <div class="panel-title"><span class="pn">2</span> Select Package</div>
+                  <div class="pkg-grid">
+                    <div class="pkg"><div class="pkg-icon"></div><div class="pkg-amt">100 Shells</div><div class="pkg-price">฿ 99</div></div>
+                    <div class="pkg sel"><span class="pkg-tag">-15%</span><div class="pkg-icon"></div><div class="pkg-amt">500 Shells</div><div class="pkg-price">฿ 500</div></div>
+                    <div class="pkg"><div class="pkg-icon"></div><div class="pkg-amt">1000 Shells</div><div class="pkg-price">฿ 990</div></div>
+                    <div class="pkg"><div class="pkg-icon"></div><div class="pkg-amt">2000 Shells</div><div class="pkg-price">฿ 1,950</div></div>
+                    <div class="pkg"><span class="pkg-tag">HOT</span><div class="pkg-icon"></div><div class="pkg-amt">5000 Shells</div><div class="pkg-price">฿ 4,800</div></div>
+                    <div class="pkg"><div class="pkg-icon"></div><div class="pkg-amt">10000 Shells</div><div class="pkg-price">฿ 9,500</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="summary">
+                <h3>Order Summary</h3>
+                <div class="sum-row"><span class="k">Game</span><span class="v">RoV: Arena of Valor</span></div>
+                <div class="sum-row"><span class="k">Player UID</span><span class="v">1234567890</span></div>
+                <div class="sum-row"><span class="k">Package</span><span class="v">500 Shells</span></div>
+                <div class="sum-divider"></div>
+                <div class="sum-row"><span class="k">Subtotal</span><span class="v">฿ 588</span></div>
+                <div class="sum-row"><span class="k">Discount (-15%)</span><span class="v" style="color:var(--green-t)">- ฿ 88</span></div>
+                <div class="sum-divider"></div>
+                <div class="sum-total"><span class="k">Total</span><span class="v">฿ 500</span></div>
+                <a class="sum-btn">Confirm &amp; Pay</a>
+                <div class="sum-secure">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Secured by 256-bit encryption
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SCREEN 3 · HISTORY ===== -->
+        <section class="screen" id="screen-history">
+          <nav class="topnav topnav-dark">
+            <div class="tn-left">
+              <span class="tn-logo yellow">Elasticshop</span>
+              <div class="tn-links">
+                <a>Home</a>
+                <a>Top Up</a>
+                <a>Promotions</a>
+                <a>How to Buy</a>
+              </div>
+            </div>
+            <div class="tn-right">
+              <span class="tn-history active">History</span>
+              <button class="tn-login">Login</button>
+            </div>
+          </nav>
+
+          <div class="hist-body">
+            <h1 class="hist-h1">Profile &amp; History</h1>
+
+            <div class="profile-card">
+              <div class="pc-avatar"></div>
+              <div class="pc-info">
+                <div class="pc-name">Ploy_Gamer99</div>
+                <div class="pc-uid">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>
+                  User ID: 104958302
+                </div>
+                <span class="pc-member">Member since 2023</span>
+              </div>
+              <div class="pc-stats">
+                <div>
+                  <div class="pc-stat-label">Total Top-Ups</div>
+                  <div class="pc-stat-val red">฿ 12,450</div>
+                </div>
+                <div>
+                  <div class="pc-stat-label">Transactions</div>
+                  <div class="pc-stat-val">42</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <button class="filter-pill active">All</button>
+              <button class="filter-pill"><span class="fdot s"></span>Success</button>
+              <button class="filter-pill"><span class="fdot p"></span>Pending</button>
+              <button class="filter-pill"><span class="fdot f"></span>Failed</button>
+              <button class="filter-pill"><span class="fdot c"></span>Cancelled</button>
+            </div>
+
+            <div class="txn-list">
+              <div class="txn-card">
+                <div class="txn-icon genshin"></div>
+                <div>
+                  <div class="txn-game">Genshin Impact</div>
+                  <div class="txn-sub">UID: 809234123</div>
+                </div>
+                <div>
+                  <div class="txn-pkg">6480 Genesis Crystals</div>
+                  <div class="txn-date">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    24 Oct 2023, 14:30
+                  </div>
+                </div>
+                <div>
+                  <div class="txn-amt">฿ 3,200</div>
+                  <div class="txn-status">
+                    <span class="badge badge-success">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                      Success
+                    </span>
+                  </div>
+                </div>
+                <button class="txn-detail">Detail</button>
+              </div>
+
+              <div class="txn-card">
+                <div class="txn-icon valorant"></div>
+                <div>
+                  <div class="txn-game">Valorant</div>
+                  <div class="txn-sub">Riot ID: Ploy#TH1</div>
+                </div>
+                <div>
+                  <div class="txn-pkg">1050 VP</div>
+                  <div class="txn-date">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    25 Oct 2023, 09:15
+                  </div>
+                </div>
+                <div>
+                  <div class="txn-amt">฿ 300</div>
+                  <div class="txn-status">
+                    <span class="badge badge-pending">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      Pending
+                    </span>
+                  </div>
+                </div>
+                <button class="txn-detail">Detail</button>
+              </div>
+
+              <div class="txn-card">
+                <div class="txn-icon" style="background:linear-gradient(135deg,#f9a825,#f57f17)"></div>
+                <div>
+                  <div class="txn-game">Free Fire</div>
+                  <div class="txn-sub">UID: 552108934</div>
+                </div>
+                <div>
+                  <div class="txn-pkg">1080 Diamonds</div>
+                  <div class="txn-date">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    20 Oct 2023, 18:42
+                  </div>
+                </div>
+                <div>
+                  <div class="txn-amt">฿ 250</div>
+                  <div class="txn-status">
+                    <span class="badge badge-cancel">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      Cancelled
+                    </span>
+                  </div>
+                </div>
+                <button class="txn-detail">Detail</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SCREEN 4 · TRANSACTION STATUS ===== -->
+        <section class="screen" id="screen-status">
+          <div class="status-body">
+            <!-- success -->
+            <div class="status-success">
+              <div class="ss-check">
+                <div class="ring">
+                  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+              <div class="ss-title thai">เติมเงินสำเร็จ</div>
+              <div class="ss-sub thai">รายการของคุณถูกดำเนินการเรียบร้อยแล้ว ขอให้สนุกกับเกม!</div>
+
+              <div class="ss-detail">
+                <div class="ssd-left">
+                  <div class="ssd-icon"></div>
+                  <div>
+                    <div class="ssd-game">RoV: Arena of Valor</div>
+                    <div class="ssd-pub">Garena Thailand</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="ssd-ref-label thai">หมายเลขอ้างอิง (REF. NUMBER)</div>
+                  <div class="ssd-ref">TRX-9876543210</div>
+                </div>
+              </div>
+
+              <div class="ss-grid">
+                <div class="ss-box">
+                  <div class="ss-box-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2"/></svg>
+                    PLAYER UID
+                  </div>
+                  <div class="ss-box-val">1234567890</div>
+                </div>
+                <div class="ss-box">
+                  <div class="ss-box-label thai">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/></svg>
+                    แพ็กเกจ (PACKAGE)
+                  </div>
+                  <div class="ss-box-val">500 Shells</div>
+                </div>
+              </div>
+
+              <div class="ss-total">
+                <div>
+                  <div class="ss-total-label thai">วันที่ทำรายการ</div>
+                  <div class="ss-total-date">12 Oct 2024, 14:30:00</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="ss-total-label thai">ยอดรวม</div>
+                  <div class="ss-total-amt">฿ 500.00</div>
+                </div>
+              </div>
+
+              <div class="ss-actions">
+                <a class="ss-btn ghost thai">⌂ กลับหน้าแรก</a>
+                <a class="ss-btn solid thai">ดูประวัติ</a>
+              </div>
+            </div>
+
+            <!-- pending -->
+            <div class="status-pending">
+              <div class="sp-icon">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#92750a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M6 2v4a6 6 0 0 0 6 6 6 6 0 0 0 6-6V2M6 22v-4a6 6 0 0 1 6-6 6 6 0 0 1 6 6v4"/></svg>
+              </div>
+              <span class="sp-badge"><span class="pdot"></span>Pending</span>
+              <div class="sp-title thai">กำลังตรวจสอบรายการ</div>
+              <div class="sp-sub thai">ระบบกำลังยืนยันการชำระเงินของคุณ โปรดรอสักครู่...</div>
+              <div class="sp-meta">
+                <div class="sp-row"><span class="k">Ref:</span><span class="v">TRX-CHK992</span></div>
+                <div class="sp-row"><span class="k">Game:</span><span class="v">Valorant</span></div>
+              </div>
+              <button class="sp-refresh thai">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                รีเฟรชสถานะ
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var links   = document.querySelectorAll('.side-link');
+      var screens = document.querySelectorAll('.screen');
+      var sidebar = document.getElementById('sidebar');
+      var toggle  = document.getElementById('menuToggle');
+
+      function setMenu(open) {
+        sidebar.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      // hamburger toggles the menu
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setMenu(!sidebar.classList.contains('menu-open'));
+      });
+
+      // click outside closes the menu
+      document.addEventListener('click', function (e) {
+        if (!sidebar.contains(e.target)) setMenu(false);
+      });
+
+      links.forEach(function (link) {
+        link.addEventListener('click', function () {
+          var id = link.getAttribute('data-screen');
+
+          links.forEach(function (l) { l.classList.remove('active'); });
+          link.classList.add('active');
+
+          screens.forEach(function (s) { s.classList.remove('active'); });
+          document.getElementById('screen-' + id).classList.add('active');
+
+          setMenu(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // simple package selection interactivity in the top-up flow
+      document.querySelectorAll('#screen-topup .pkg').forEach(function (pkg) {
+        pkg.addEventListener('click', function () {
+          document.querySelectorAll('#screen-topup .pkg').forEach(function (p) { p.classList.remove('sel'); });
+          pkg.classList.add('sel');
+        });
+      });
+
+      // category chip toggle on the home screen
+      document.querySelectorAll('.cat-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.cat-chip').forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
